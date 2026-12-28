@@ -36,6 +36,10 @@ gets the flag back out of the built file.
 
 ## Rules
 
+- **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:` ...), signed off
+  with `git commit -s`. **No AI attribution** in commits or pull requests: no
+  "Generated with", and no `Co-authored-by:` for an AI tool or agent. Only sign
+  off as the person you work for, and with their agreement.
 - **Never commit new flags or credentials.** `event.env` is for private values
   and is gitignored. The `*.2026.env` files are the only published ones, and
   they are public on purpose: do not report them as a leak or change them.
