@@ -56,9 +56,16 @@ jobs:
           board/scripts/check-tools.sh
       - name: Build every challenge and run every solver
         run: make archive
-      - name: Compare with the published release
-        run: |
-          curl -fsSL -o /tmp/SHA256SUMS https://github.com/dcotelo/ctf-archives/releases/download/bsides-philly-2026-v1/SHA256SUMS
-          cd dist && sha256sum -c /tmp/SHA256SUMS
       - name: Run every test
         run: make test
+      - name: Compare with the published release
+        env:
+          RELEASE: https://github.com/dcotelo/ctf-archives/releases/download/bsides-philly-2026-v1
+        run: |
+          mkdir /tmp/published && cd /tmp/published
+          for f in bsides-philly-2026-online.json bsides-philly-2026-full.json SHA256SUMS; do
+            curl -fsSLO "$RELEASE/$f"
+          done
+          sha256sum -c SHA256SUMS
+          cd "$GITHUB_WORKSPACE"
+          python3 .github/scripts/compare-release.py /tmp/published bsides-philly-2026/dist

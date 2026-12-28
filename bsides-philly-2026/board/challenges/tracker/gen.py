@@ -22,6 +22,21 @@ UNREACH_TS = 1_766_016_000  # 2025-12-18T00:00:00Z, after main's last commit (~2
 KEY_COMMITS = 40
 UNREACHABLE_DECOYS = 3
 _HEX = "0123456789abcdef"
+# git adds settings of its own on some systems (ignorecase on macOS), so the
+# published config is written out in full: every system must build the same file.
+_CONFIG = """[core]
+\trepositoryformatversion = 0
+\tfilemode = true
+\tbare = false
+\tlogallrefupdates = true
+\tignorecase = true
+\tprecomposeunicode = true
+\tautocrlf = false
+[gc]
+\tauto = 0
+[commit]
+\tgpgsign = false
+"""
 _KEYS_SRC = Path(__file__).with_name("src") / "keys.py"
 _ROUTES = ["Fishtown", "Manayunk", "Roxborough", "Port Richmond", "Kensington", "Bella Vista",
            "Germantown", "Queen Village", "Chestnut Hill", "South Philly", "Frankford", "Overbrook"]
@@ -109,7 +124,7 @@ def _tar(root: Path, dest: Path) -> None:
                 tf.addfile(info)
                 for child in sorted(os.listdir(path)):
                     c = path / child
-                    skip = {".git/index", ".git/ORIG_HEAD"}
+                    skip = {".git/index", ".git/ORIG_HEAD", ".git/branches"}
                     rel = c.relative_to(root).as_posix()
                     if rel in skip or rel.startswith(".git/logs") or rel.startswith(".git/hooks"):
                         continue
@@ -159,6 +174,7 @@ def build(flags: Flags, out: Path, seed: int = SEED) -> list[Path]:
             tree = _git(repo, "write-tree", extra=ie).decode().strip()
             _git(repo, "commit-tree", tree, "-p", parent, "-m", msg, extra={**stamp, "GIT_AUTHOR_DATE": f"{UNREACH_TS + i} +0000",
                                                                        "GIT_COMMITTER_DATE": f"{UNREACH_TS + i} +0000"})
+        (repo / ".git" / "config").write_text(_CONFIG)
         path = out / "tracker.tar.gz"
         _tar(repo, path)
     return [path]
