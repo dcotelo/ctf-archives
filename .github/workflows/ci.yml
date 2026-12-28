@@ -28,7 +28,32 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: .github/scripts/check-commits.sh "$BASE" "$HEAD"
 
+  # An event is tested only when a pull request touches it. main always runs all.
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      bsides-philly-2026: ${{ steps.touched.outputs.bsides-philly-2026 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: touched
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          result=true
+          if [ "$EVENT" = pull_request ]; then
+            result="$(.github/scripts/touches.sh "$BASE" "$HEAD" bsides-philly-2026)"
+          fi
+          echo "bsides-philly-2026=$result" | tee -a "$GITHUB_OUTPUT"
+
   bsides-philly-2026:
+    needs: changes
+    if: needs.changes.outputs.bsides-philly-2026 == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
