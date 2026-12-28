@@ -29,7 +29,8 @@ make test      # every test
 ```
 
 `make archive` needs Docker, `git` and `zip`. `make test` also needs `bkcrack`
-and `tshark`; `board/scripts/check-tools.sh` lists what is missing.
+and `tshark`; `board/scripts/check-tools.sh` lists what is missing. On an Intel
+or AMD Linux machine, one test also needs `qemu-user-static`, to run arm64 code.
 
 After changing a challenge, run both. A change is not done until its solver
 gets the flag back out of the built file.

@@ -116,4 +116,5 @@ launch. To bring the waves back, set release times in `/admin`:
 - `board/`: a generator, solver and walkthrough for each online challenge
 - `pi-hub/`: the Raspberry Pi hub and everything to print for its table
 - `flags.2026.env`: the original online flags
-- `make test` runs every test. It also needs `bkcrack` and `tshark`.
+- `make test` runs every test. It also needs `bkcrack` and `tshark`, and
+  `qemu-user-static` on an Intel or AMD Linux machine.

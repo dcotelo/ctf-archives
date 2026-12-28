@@ -66,24 +66,27 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install tshark and bkcrack
+      # qemu runs the arm64 half of the Loyalty app's tests on this x86 machine.
+      - name: Install tshark, bkcrack and qemu
         env:
           VERSION: 1.8.2
           SHA256: a4fa9bd0d84da4f78a8b65c18dbbe962be61d572c59e218442bfb7a9f1260d37
         run: |
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq tshark zip >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq tshark zip qemu-user-static binfmt-support >/dev/null
           name="bkcrack-$VERSION-Linux-x86_64"
           curl -fsSL -o /tmp/bkcrack.tar.gz "https://github.com/kimci86/bkcrack/releases/download/v$VERSION/$name.tar.gz"
           echo "$SHA256  /tmp/bkcrack.tar.gz" | sha256sum -c -
           tar -xzf /tmp/bkcrack.tar.gz -C /tmp
           sudo install "/tmp/$name/bkcrack" /usr/local/bin/bkcrack
           board/scripts/check-tools.sh
+          grep -q '^enabled' /proc/sys/fs/binfmt_misc/qemu-aarch64
       - name: Build every challenge and run every solver
         run: make archive
       - name: Run every test
         run: make test
       - name: Compare with the published release
+        if: success() || failure()
         env:
           RELEASE: https://github.com/dcotelo/ctf-archives/releases/download/bsides-philly-2026-v1
         run: |
