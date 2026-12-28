@@ -18,12 +18,13 @@ This is the hardware the event used. Nothing else has been tested.
 - Raspberry Pi 4 Model B, using its built-in Wi-Fi for the players' network
 - Alfa AWUS036NH USB adapter, for Airwaves
 - Official Raspberry Pi 5.1 V / 3 A USB-C supply; a phone charger made it reboot
-- Raspberry Pi OS Lite, Bookworm, 64-bit
+- Raspberry Pi OS Lite, 64-bit, Trixie (Debian 13)
 - Two staff at the table
 
-> The published copy has not been reinstalled on a blank SD card yet. The
-> source is what ran at the event, with internal notes removed. Do a full
-> rehearsal before you rely on it.
+This published copy was installed on a blank SD card on December 28, 2026
+(Raspberry Pi OS Lite image of 2026-12-24). Every check in `verify-pi.sh`
+passed, and so did the Wi-Fi, login page and Airwaves on a phone. Still do a
+full rehearsal before your event.
 
 ## Before you switch it on
 
