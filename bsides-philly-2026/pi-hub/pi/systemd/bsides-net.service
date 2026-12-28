@@ -1,0 +1,14 @@
+[Unit]
+Description=BSides hub: address on the players' radio
+BindsTo=sys-subsystem-net-devices-wlhub.device
+After=sys-subsystem-net-devices-wlhub.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/bsides-hub/event.env
+ExecStart=/usr/sbin/ip link set wlhub up
+ExecStart=/usr/sbin/ip addr replace ${PI_ADDR}/24 dev wlhub
+
+[Install]
+WantedBy=multi-user.target

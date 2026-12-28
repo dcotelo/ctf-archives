@@ -1,0 +1,99 @@
+/*
+ * PretzelLock: the "implant" prop for chain step 3. INERT by construction:
+ * no libc, and the only system calls in the program are write(1, ...) and
+ * exit. It opens no file, socket or process, and changes nothing on the
+ * machine. It derives a 32-byte key from the tables below, prints a banner
+ * and a 16-bit fingerprint of the key (never the key), and exits 0.
+ *
+ * gen.py fills in the tables ($TAB) per event; the key is never a constant
+ * in this file or in the binary, only the output of derive_key().
+ */
+typedef unsigned char u8;
+
+struct lock_tab {
+    u8 t2[32];   /* XOR mask, one byte per key position */
+    u8 perm[32]; /* key position -> index into t1 */
+    u8 t1[32];   /* scrambled key material */
+    u8 s0;       /* chaining state seed */
+    u8 mul;      /* chaining multiplier (odd) */
+};
+
+/* Non-static and writable so the compiler cannot fold derive_key() into
+ * a constant key: that would put the key in .rodata. */
+struct lock_tab lock_tab = $TAB;
+u8 lock_key[32];
+const char build_tag[] = "build=$DECOY";
+
+static long sys3(long n, long a, long b, long c)
+{
+    long ret;
+    __asm__ volatile("syscall"
+                     : "=a"(ret)
+                     : "a"(n), "D"(a), "S"(b), "d"(c)
+                     : "rcx", "r11", "memory");
+    return ret;
+}
+
+static void put(const char *s)
+{
+    long n = 0;
+    while (s[n])
+        n++;
+    sys3(1, 1, (long)s, n);
+}
+
+static void put_hex16(unsigned v)
+{
+    static const char digits[] = "0123456789abcdef";
+    char buf[4];
+    for (int i = 3; i >= 0; i--) {
+        buf[i] = digits[v & 15];
+        v >>= 4;
+    }
+    sys3(1, 1, (long)buf, 4);
+}
+
+static u8 rol8(u8 v, int r)
+{
+    return (u8)((v << r) | (v >> (8 - r)));
+}
+
+__attribute__((noinline)) void derive_key(const struct lock_tab *t, u8 *out)
+{
+    u8 s = t->s0;
+    for (int i = 0; i < 32; i++) {
+        u8 b = t->t1[t->perm[i]] ^ t->t2[i];
+        b = rol8(b, (i * 3) % 7 + 1);
+        b = (u8)(b + s);
+        s = (u8)(s * t->mul + b);
+        out[i] = b ^ (u8)(i * 0x1f + 0x6b);
+    }
+}
+
+int lock_main(void)
+{
+    put("PretzelLock 2.3 :: AES-256-GCM file locker\n");
+    put("output format: nonce[12] | ciphertext | tag[16]\n");
+    put(build_tag);
+    put("\n");
+    derive_key(&lock_tab, lock_key);
+    unsigned fp = 0;
+    for (int i = 0; i < 32; i++)
+        fp = fp * 31 + lock_key[i];
+    put("[*] key schedule ready, fingerprint ");
+    put_hex16(fp & 0xffff);
+    put("\n[*] target \\\\pos-db01\\backup\\pos-backup.sql -> backup.enc\n");
+    put("[!] lock stage not present in this build, nothing touched. exiting.\n");
+    return 0;
+}
+
+/* Entry point without libc: align the stack, run lock_main, exit with its status. */
+__asm__(".text\n"
+        ".globl _start\n"
+        "_start:\n"
+        "  xor %ebp, %ebp\n"
+        "  and $$-16, %rsp\n"
+        "  call lock_main\n"
+        "  mov %eax, %edi\n"
+        "  mov $$60, %eax\n"
+        "  syscall\n");

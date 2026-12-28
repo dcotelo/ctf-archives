@@ -1,0 +1,10 @@
+Flask==3.0.3
+gunicorn==22.0.0
+# Flask/gunicorn dependencies, pinned so the image and the Pi venv match.
+Werkzeug==3.1.9
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+itsdangerous==2.2.0
+click==8.5.1
+blinker==1.9.0
+packaging==26.4

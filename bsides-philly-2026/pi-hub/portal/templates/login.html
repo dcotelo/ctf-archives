@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSides Philly CTF hub</title>
+{% include "_style.html" %}
+</head>
+<body>
+<h1>BSides Philly CTF</h1>
+<p class="sub">On Site table hub. This is not venue Wi-Fi and has no internet.</p>
+{% if error %}<p class="err">That login did not work. Read the sign again.</p>{% endif %}
+<p>Hub login. Your username and PIN are not on this screen: the printed sign at the table tells you where to find them.</p>
+<form method="post" action="/login">
+  <label for="user">Username</label>
+  <input id="user" name="user" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <label for="pin">PIN</label>
+  <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="off">
+  <button type="submit">Log in</button>
+</form>
+<p class="note">No personal data is kept: no device logs, no request logs. Please do not attack other players.</p>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Alfa AWUS036NH (Airwaves broadcast names only).
+[Match]
+Driver=rt2800usb
+
+[Link]
+Name=wlair

@@ -1,0 +1,52 @@
+# Back Office: operator web :8080 + maintenance API :8081.
+# From pi-hub/:
+#   docker compose -f backoffice/compose.yml --env-file event.env up -d --build
+# Ports bind to BIND_ADDR (Pi 10.42.0.1; laptop fallback 0.0.0.0). It is
+# required: an unset BIND_ADDR fails here instead of publishing everywhere.
+# --env-file only feeds ${...} interpolation here. What each container sees is
+# its own env_file: WEB_ENV_FILE / MAINT_ENV_FILE (the Pi unit points them at
+# rendered/backoffice-{web,maint}.env, one role's keys each); unset, both fall
+# back to ../event.env for the laptop.
+name: backoffice
+
+x-hardened: &hardened
+  image: bsides-hub-backoffice:local
+  build:
+    context: ..
+    dockerfile: backoffice/Dockerfile
+    # The Pi's daemon runs without iptables/ip-forward, so bridge containers
+    # have no route out; the build (pip) needs one. Runtime stays on the bridge.
+    network: host
+  read_only: true
+  tmpfs:
+    - /tmp
+  mem_limit: 128m
+  cpus: 0.5
+  pids_limit: 64
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: 1m
+
+services:
+  web:
+    <<: *hardened
+    env_file: ${WEB_ENV_FILE:-../event.env}
+    command: ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "10",
+              "--limit-request-field_size", "4096", "--worker-tmp-dir", "/tmp",
+              "backoffice.web:app_from_env()"]
+    ports:
+      - "${BIND_ADDR:?set BIND_ADDR (10.42.0.1 on the Pi, 0.0.0.0 on the laptop)}:8080:8080"
+
+  maint:
+    <<: *hardened
+    env_file: ${MAINT_ENV_FILE:-../event.env}
+    command: ["gunicorn", "--bind", "0.0.0.0:8081", "--workers", "2", "--timeout", "10",
+              "--limit-request-field_size", "4096", "--worker-tmp-dir", "/tmp",
+              "backoffice.maint:app_from_env()"]
+    ports:
+      - "${BIND_ADDR:?set BIND_ADDR (10.42.0.1 on the Pi, 0.0.0.0 on the laptop)}:8081:8081"

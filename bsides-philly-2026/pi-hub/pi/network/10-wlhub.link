@@ -1,0 +1,6 @@
+# Built-in Pi Wi-Fi (players' network). Named by driver so a USB adapter can never take its place.
+[Match]
+Driver=brcmfmac
+
+[Link]
+Name=wlhub

@@ -1,0 +1,31 @@
+[Unit]
+Description=BSides hub: cycle the Airwaves SSID through the flag pieces
+# Only when render wrote a rotation plan (AIRWAVES_ROTATE_SECONDS > 0).
+ConditionPathExists=/etc/bsides-hub/rendered/airwaves-rotation.json
+Wants=bsides-hostapd@wlair.service
+After=bsides-hostapd@wlair.service
+
+[Service]
+WorkingDirectory=/opt/bsides-hub/src
+ExecStart=/opt/bsides-hub/venv/bin/python -m hub.rotate /etc/bsides-hub/rendered/airwaves-rotation.json
+Restart=always
+RestartSec=5
+# Root only to reach hostapd's root-owned control socket; no capabilities.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+# hostapd answers hostapd_cli at its client socket in /tmp, so /tmp must be
+# the host's, not a private one.
+ReadWritePaths=/tmp
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+MemoryMax=64M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

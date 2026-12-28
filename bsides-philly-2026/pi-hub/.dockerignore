@@ -1,0 +1,6 @@
+# Allowlist: the image gets only what backoffice/Dockerfile copies.
+*
+!requirements.txt
+!hub/
+!backoffice/
+**/__pycache__

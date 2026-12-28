@@ -1,0 +1,12 @@
+# Your own flags and builds. Published event values live in *.2026.env files.
+event.env
+*.secret*
+dist/
+dist-*/
+.venv/
+__pycache__/
+.pytest_cache/
+*.img
+*.img.*
+*.pem
+.DS_Store

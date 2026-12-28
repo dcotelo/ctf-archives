@@ -1,0 +1,29 @@
+[Unit]
+Description=BSides hub: captive portal
+After=bsides-net.service
+Requires=bsides-net.service
+
+[Service]
+# Only the portal's keys (hub.render writes it, 0600 root). systemd reads it as
+# root before DynamicUser drops privileges, so the service user never needs access.
+EnvironmentFile=/etc/bsides-hub/rendered/portal.env
+WorkingDirectory=/opt/bsides-hub/src
+ExecStart=/opt/bsides-hub/venv/bin/gunicorn --bind ${PI_ADDR}:80 --workers 3 --timeout 10 --limit-request-field_size 4096 "portal.app:app_from_env()"
+Restart=on-failure
+RestartSec=3
+DynamicUser=yes
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+MemoryMax=128M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

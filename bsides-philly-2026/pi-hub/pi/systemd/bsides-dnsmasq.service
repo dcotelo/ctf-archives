@@ -1,0 +1,13 @@
+[Unit]
+Description=BSides hub: DHCP and catch-all DNS on the players' network
+After=bsides-net.service bsides-hostapd@wlhub.service
+Requires=bsides-net.service
+
+[Service]
+ExecStartPre=/usr/bin/install -d -o dnsmasq -g nogroup -m 0755 /run/dnsmasq
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/bsides-hub/rendered/dnsmasq-hub.conf --pid-file= --user=dnsmasq
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

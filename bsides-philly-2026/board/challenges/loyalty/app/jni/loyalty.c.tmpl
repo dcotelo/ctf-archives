@@ -1,0 +1,71 @@
+/*
+ * libloyalty.so: the native half of AdminGate.adminToken(String route).
+ * INERT by construction: built -nostdlib with --no-undefined, so it imports
+ * nothing and contains no system call. Its only way out is the JNIEnv the VM
+ * passes in (GetStringUTFChars, ReleaseStringUTFChars, NewStringUTF).
+ *
+ * gen.py fills in $$N and the table per event. The token is never a constant
+ * here or in the library, only the output of derive_token().
+ */
+#include <jni.h>
+
+typedef unsigned char u8;
+
+#define TOKEN_LEN $N
+
+struct gate_tab {
+    u8 t2[TOKEN_LEN];   /* XOR mask, one byte per token position */
+    u8 perm[TOKEN_LEN]; /* token position -> index into t1 */
+    u8 t1[TOKEN_LEN];   /* scrambled token material */
+    u8 s0;              /* chaining state seed */
+    u8 mul;             /* chaining multiplier (odd) */
+};
+
+/* Non-static and writable so the compiler cannot fold derive_token() into a
+ * constant token; hidden so it is not exported next to the JNI function. */
+__attribute__((visibility("hidden"))) struct gate_tab gate_tab = $TAB;
+
+static u8 ror8(u8 v, int r)
+{
+    return (u8)((v >> r) | (v << (8 - r)));
+}
+
+__attribute__((noinline)) static void derive_token(const struct gate_tab *t,
+                                                   const char *route, char *out)
+{
+    u8 s = t->s0;
+    int n = 0;
+    for (const char *p = route; *p; p++, n++)
+        s = (u8)(s * t->mul + (u8)*p);
+    if (!n) {
+        out[0] = 0;
+        return;
+    }
+    /* The state runs on the route alone (odd mul: a bijection), so every token
+     * byte depends on the whole route and a wrong one never falls back in step. */
+    for (int i = 0; i < TOKEN_LEN; i++) {
+        u8 x = t->t1[t->perm[i]] ^ t->t2[i];
+        x = ror8(x, (i * 5) % 7 + 1);
+        x ^= s;
+        s = (u8)(s * t->mul + (u8)route[i % n]);
+        out[i] = (char)(u8)(x + i * 0x2d + 0x51);
+    }
+    out[TOKEN_LEN] = 0;
+}
+
+JNIEXPORT jstring JNICALL
+Java_example_pretzelworks_loyalty_AdminGate_adminToken(JNIEnv *env, jclass cls, jstring route)
+{
+    char out[TOKEN_LEN + 1];
+    const char *r;
+
+    (void)cls;
+    if (!route)
+        return 0;
+    r = (*env)->GetStringUTFChars(env, route, 0);
+    if (!r)
+        return 0;
+    derive_token(&gate_tab, r, out);
+    (*env)->ReleaseStringUTFChars(env, route, r);
+    return (*env)->NewStringUTF(env, out);
+}

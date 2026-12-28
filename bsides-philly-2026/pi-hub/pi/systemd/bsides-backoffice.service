@@ -1,0 +1,18 @@
+[Unit]
+Description=BSides hub: Back Office containers
+After=docker.service bsides-net.service
+Requires=docker.service bsides-net.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/bsides-hub/src
+# Each container gets only its role's keys; --env-file below is read by compose
+# for ${BIND_ADDR} interpolation and never reaches a container.
+Environment=WEB_ENV_FILE=/etc/bsides-hub/rendered/backoffice-web.env
+Environment=MAINT_ENV_FILE=/etc/bsides-hub/rendered/backoffice-maint.env
+ExecStart=/usr/bin/docker compose -f backoffice/compose.yml --env-file /etc/bsides-hub/event.env up -d
+ExecStop=/usr/bin/docker compose -f backoffice/compose.yml --env-file /etc/bsides-hub/event.env down
+
+[Install]
+WantedBy=multi-user.target

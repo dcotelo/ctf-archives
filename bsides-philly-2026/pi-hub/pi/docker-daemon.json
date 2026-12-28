@@ -1,0 +1,7 @@
+{
+  "iptables": false,
+  "ip6tables": false,
+  "ip-forward": false,
+  "userland-proxy": true,
+  "log-driver": "local"
+}
