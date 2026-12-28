@@ -87,7 +87,7 @@ it at [AGENTS.md](AGENTS.md).
 
 ## Report a security problem
 
-If you find private data or a real credential in this repo, don't post it.
-[Open an issue](https://github.com/dcotelo/ctf-archives/issues) that says only
-that you need a private contact, and a maintainer will arrange one. The flags
-and logins in `*.2026.env` files are public on purpose.
+If you find private data or a real credential in this repo, don't open a public
+issue. [Report it privately](https://github.com/dcotelo/ctf-archives/security/advisories/new)
+instead; only the maintainers can see the report. The flags and logins in
+`*.2026.env` files are public on purpose.
