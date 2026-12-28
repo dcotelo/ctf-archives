@@ -1,8 +1,8 @@
 # BSides Philly 2026 CTF
 
 Schuylkill Pretzel Works, a (fictional) Philly bakery, has been breached. You
-are the incident response team. This is the Jeopardy board from the CTF at
-BSides Philly on December 11, 2026.
+are the incident response team. This is the Jeopardy board from the CTF run at
+the OWASP Village at BSides Philly on December 11, 2026.
 
 ![The board after import: the three-step Pretzel Works story, then Forensics, Reversing and Crypto challenges](images/board.png)
 
