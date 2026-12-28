@@ -85,6 +85,25 @@ If your change alters a challenge file, its text or its hints, say so in the
 pull request. It will need a new release. If you use an AI coding agent, point
 it at [AGENTS.md](AGENTS.md).
 
+## Commit and pull request rules
+
+These follow the rules of OWASP CTF in a Box. CI checks the first three on
+every commit.
+
+- **Sign off every commit** with `git commit -s`. It certifies, under the
+  [Developer Certificate of Origin](https://developercertificate.org/), that
+  you wrote the contribution or have the right to submit it. The sign-off is
+  public and must match the commit's author. A GitHub noreply address is fine.
+  Forgot it? Run `git rebase --signoff origin/main`.
+- **Use [Conventional Commits](https://www.conventionalcommits.org/)**, such as
+  `feat: add My Event 2026` or `fix: correct the Pi OS version`.
+- **No AI attribution** in commits or pull requests: no "Generated with", and
+  no `Co-authored-by:` for an AI tool or agent.
+- **AI help is welcome, but you are responsible.** Understand, review and stand
+  behind everything in your pull request, whoever typed it.
+
+By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Report a security problem
 
 If you find private data or a real credential in this repo, don't open a public

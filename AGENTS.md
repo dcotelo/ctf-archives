@@ -29,13 +29,18 @@ make test      # every test
 ```
 
 `make archive` needs Docker, `git` and `zip`. `make test` also needs `bkcrack`
-and `tshark`; `board/scripts/check-tools.sh` lists what is missing.
+and `tshark`; `board/scripts/check-tools.sh` lists what is missing. On an Intel
+or AMD Linux machine, one test also needs `qemu-user-static`, to run arm64 code.
 
 After changing a challenge, run both. A change is not done until its solver
 gets the flag back out of the built file.
 
 ## Rules
 
+- **Commits:** Conventional Commits (`feat:`, `fix:`, `docs:` ...), signed off
+  with `git commit -s`. **No AI attribution** in commits or pull requests: no
+  "Generated with", and no `Co-authored-by:` for an AI tool or agent. Only sign
+  off as the person you work for, and with their agreement.
 - **Never commit new flags or credentials.** `event.env` is for private values
   and is gitignored. The `*.2026.env` files are the only published ones, and
   they are public on purpose: do not report them as a leak or change them.

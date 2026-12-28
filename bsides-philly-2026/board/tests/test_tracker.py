@@ -5,6 +5,7 @@ import tarfile
 
 import pytest
 
+from challenges.tracker.gen import _CONFIG
 from challenges.tracker.src.keys import is_valid_key
 from lib.config import load_flags
 from lib.testing import assert_deterministic, assert_not_plain, assert_size_ok, build_and_solve
@@ -81,3 +82,10 @@ def test_tracker_not_plain(built):
 
 def test_tracker_deterministic(tmp_path):
     assert_deterministic("tracker", tmp_path, FLAGS)
+
+
+def test_tracker_same_on_every_system(built):
+    """git's own per-system extras must not reach the published file."""
+    _, _, repo = built
+    assert (repo / ".git" / "config").read_text() == _CONFIG
+    assert not (repo / ".git" / "branches").exists()
