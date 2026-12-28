@@ -46,6 +46,14 @@ Each event's README covers what it needs, how to host it, and how to build it
 with your own flags. Do that for a competition, because published flags are
 public.
 
+## Add your event
+
+Have you run an event with OWASP CTF in a Box? Add it here so others can play
+it. An exported archive and a README are enough. See the
+[contribution guide](CONTRIBUTING.md), or
+[open an issue](https://github.com/dcotelo/ctf-archives/issues) to talk about it
+first.
+
 ## About
 
 This is a personal project. It is not an official OWASP or BSides release.

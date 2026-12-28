@@ -66,8 +66,6 @@ gets the flag back out of the built file.
 
 ## Adding an event
 
-Give it its own folder with a README (what it is, what it needs, how to play,
-how to host), and add a row to the table in the root README. Attach the
-importable archive and its `SHA256SUMS` to a GitHub release instead of
-committing them. Before publishing, import it into a fresh kit and solve it,
-and scan it for private data.
+Follow [CONTRIBUTING.md](CONTRIBUTING.md). The archive file goes in a GitHub
+release, never in a commit. Scan for private data before you push, not after:
+this repo is public.
